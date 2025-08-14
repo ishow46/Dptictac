@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tic Tac Toe - Developed by RAFI</title>
+<style>
+  /* Background Gradient Animation */
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  body {
+    margin: 0; height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #6b8dd6, #b26be2);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    user-select: none;
+  }
+  /* Version label outside screen top-left corner */
+  #version-label {
+    position: fixed;
+    top: 6px;
+    left: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #a78bfa;
+    text-shadow: 0 0 5px #9c82ff;
+    user-select: none;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .container {
+    background: rgba(0,0,0,0.55);
+    padding: 20px 24px 28px;
+    border-radius: 14px;
+    box-shadow: 0 0 28px rgba(0,0,0,0.85);
+    width: 300px;
+    max-width: 95vw;
+    text-align: center;
+    position: relative;
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px #b793f7;
+  }
+  .dev {
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    color: #d3c0f9;
+    font-style: italic;
+    letter-spacing: 1px;
+    text-shadow: 0 0 4px #a78bfa;
+  }
+  input[type=text], input[type=password] {
+    width: 90%;
+    padding: 9px;
+    margin: 10px 0 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1.1px;
+    box-shadow: inset 0 0 7px #927de0;
+    color: #3f2e8e;
+  }
+  input[type=text]::placeholder, input[type=password]::placeholder {
+    color: #7f6dcf;
+    font-weight: 500;
+  }
+  button {
+    background: linear-gradient(135deg, #a78bfa, #7c5de8);
+    border: none;
+    padding: 11px 0;
+    width: 100%;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 0 14px #9e8af6;
+    transition: background 0.3s ease, transform 0.2s ease;
+    margin-bottom: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+  button:hover {
+    background: linear-gradient(135deg, #7c5de8, #a78bfa);
+    transform: scale(1.05);
+  }
+  button:active {
+    transform: scale(0.95);
+  }
+  #status {
+    font-size: 1.15rem;
+    margin-bottom: 22px;
+    font-weight: 700;
+    text-shadow: 0 0 10px #a78bfa;
+    min-height: 28px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 75px);
+    grid-template-rows: repeat(3, 75px);
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .cell {
+    background: rgba(255,255,255,0.12);
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.7rem;
+    font-weight: 900;
+    color: #dcd6fa;
+    box-shadow: 0 0 14px rgba(255,255,255,0.25);
+    transition: background 0.3s ease, transform 0.2s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .cell:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.12);
+  }
+  .cell.taken {
+    cursor: default;
+    color: #a78bfa;
+    text-shadow: 0 0 14px #9c82ff;
+  }
+  .hidden {
+    display: none;
+  }
+  .logout-btn, .back-btn {
+    background: #ff5964;
+    border: none;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    box-shadow: 0 0 12px #ff5964;
+    transition: background 0.3s ease;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+  .logout-btn:hover, .back-btn:hover {
+    background: #e53e4f;
+  }
+  .button-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 14px;
+  }
+  .mode-btn, .diff-btn {
+    background: linear-gradient(135deg, #a78bfa, #7c5de8);
+    border: none;
+    padding: 11px 0;
+    width: 100%;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 0 14px #9e8af6;
+    transition: background 0.3s ease, transform 0.2s ease;
+    margin-bottom: 16px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .mode-btn:hover, .diff-btn:hover {
+    background: linear-gradient(135deg, #7c5de8, #a78bfa);
+    transform: scale(1.06);
+  }
+  .mode-btn:active, .diff-btn:active {
+    transform: scale(0.95);
+  }
+  #premium-label {
+    font-weight: 900;
+    font-size: 1.2rem;
+    color: #f0dbff;
+    text-shadow: 0 0 15px #cc99ff;
+    margin-bottom: 8px;
+  }
+
+  /* Discord link (logo + text) */
+  .discord-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    text-decoration: none;
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: rgba(114,137,218,0.18);
+    padding: 10px 14px;
+    border-radius: 12px;
+    box-shadow: 0 0 14px rgba(114,137,218,0.45);
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .discord-link:hover {
+    background: rgba(114,137,218,0.35);
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(114,137,218,0.55);
+  }
+  .discord-logo {
+    width: 22px;
+    height: 22px;
+    display: inline-block;
+  }
+  .discord-text {
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 360px) {
+    .board {
+      grid-template-columns: repeat(3, 65px);
+      grid-template-rows: repeat(3, 65px);
+      gap: 8px;
+    }
+    .cell {
+      font-size: 2.4rem;
+    }
+    input[type=text], input[type=password] {
+      font-size: 0.95rem;
+      padding: 8px;
+    }
+    button, .mode-btn, .diff-btn, .logout-btn, .back-btn {
+      font-size: 1rem;
+      padding: 10px 0;
+    }
+    .button-row {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Version Label Outside -->
+<div id="version-label">Version 3v</div>
+
+<!-- LOGIN SCREEN -->
+<div class="container" id="login-container">
+  <h1>Tic Tac Toe</h1>
+  <p class="dev">Developed by RAFI</p>
+  <input type="text" id="username" placeholder="Username" autocomplete="off" />
+  <input type="password" id="password" placeholder="Password" autocomplete="off" />
+  <button id="login-btn">Login</button>
+  <button id="signup-btn">Sign Up</button>
+
+  <!-- Discord link with logo + text -->
+  <a href="https://discord.gg/JKTrcMfW" target="_blank" rel="noopener" class="discord-link" aria-label="Join Our Discord">
+    <!-- Inline SVG so it works offline too -->
+    <svg class="discord-logo" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#7289da" d="M20.317 4.369a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.211.375-.444.864-.608 1.249-1.84-.276-3.68-.276-5.486 0-.164-.398-.406-.874-.618-1.249a.077.077 0 00-.079-.037 19.736 19.736 0 00-4.885 1.515.07.07 0 00-.032.027C.533 9.045-.32 13.58.099 18.057a.082.082 0 00.031.056 19.9 19.9 0 006.01 3.03.078.078 0 00.084-.027c.464-.63.874-1.295 1.226-1.995a.076.076 0 00-.041-.105 12.9 12.9 0 01-1.862-.896.077.077 0 01-.008-.128c.125-.094.251-.192.371-.291a.074.074 0 01.077-.01c3.927 1.793 8.18 1.793 12.061 0a.073.073 0 01.078.009c.12.099.246.198.372.292a.077.077 0 01-.006.127 12.343 12.343 0 01-1.863.896.076.076 0 00-.04.106c.36.699.771 1.364 1.225 1.994a.077.077 0 00.084.028 19.876 19.876 0 006.012-3.03.08.08 0 00.031-.055c.5-5.177-.838-9.673-3.548-13.661a.061.061 0 00-.031-.028zM8.02 15.331c-1.182 0-2.157-1.084-2.157-2.419 0-1.334.955-2.419 2.157-2.419 1.213 0 2.178 1.095 2.157 2.419 0 1.335-.955 2.419-2.157 2.419zm7.975 0c-1.182 0-2.157-1.084-2.157-2.419 0-1.334.955-2.419 2.157-2.419 1.213 0 2.178 1.095 2.157 2.419 0 1.335-.944 2.419-2.157 2.419z"/>
+    </svg>
+    <span class="discord-text">Join Our Discord</span>
+  </a>
+</div>
+
+<!-- MODE SELECTION -->
+<div class="container hidden" id="mode-container">
+  <div class="button-row">
+    <button class="back-btn" id="back-to-login-btn">Back</button>
+    <button class="logout-btn" id="logout-btn-1">Logout</button>
+  </div>
+  <h1>Select Game Mode</h1>
+  <button class="mode-btn" id="pvp-btn">Player vs Player (PvP)</button>
+  <button class="mode-btn" id="pvr-btn">Player vs Robot (PvRobot)</button>
+</div>
+
+<!-- DIFFICULTY SELECTION -->
+<div class="container hidden" id="difficulty-container">
+  <div class="button-row">
+    <button class="back-btn" id="back-to-mode-btn">Back</button>
+    <button class="logout-btn" id="logout-btn-2">Logout</button>
+  </div>
+  <h1>Select Difficulty</h1>
+  <button class="diff-btn" id="easy-btn">Easy</button>
+  <button class="diff-btn" id="medium-btn">Medium</button>
+  <button class="diff-btn" id="hard-btn">Hard</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="container hidden" id="game-container">
+  <div class="button-row">
+    <button class="back-btn" id="back-to-mode-btn-2">Back</button>
+    <button class="logout-btn" id="logout-btn-3">Logout</button>
+  </div>
+  <h1>Tic Tac Toe</h1>
+  <p class="dev">Developed by RAFI</p>
+  <div id="premium-label" class="hidden">Premium Account</div>
+  <div id="status">Player X's turn</div>
+  <div class="board" id="board"></div>
+  <button id="reset-btn">New Game</button>
+</div>
+
+<script>
+  // USERS STORAGE (localStorage)
+  let users = JSON.parse(localStorage.getItem('ticUsers')) || {};
+  // Add premium account if not exists
+  if (!users['ishow']) {
+    users['ishow'] = 'ishowdev99';
+    localStorage.setItem('ticUsers', JSON.stringify(users));
+  }
+  let currentUser = null;
+  let isPremiumUser = false;
+
+  // DOM Elements
+  const loginContainer = document.getElementById('login-container');
+  const modeContainer = document.getElementById('mode-container');
+  const difficultyContainer = document.getElementById('difficulty-container');
+  const gameContainer = document.getElementById('game-container');
+
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+
+  const loginBtn = document.getElementById('login-btn');
+  const signupBtn = document.getElementById('signup-btn');
+
+  const logoutBtn1 = document.getElementById('logout-btn-1');
+  const logoutBtn2 = document.getElementById('logout-btn-2');
+  const logoutBtn3 = document.getElementById('logout-btn-3');
+
+  const backToLoginBtn = document.getElementById('back-to-login-btn');
+  const backToModeBtn = document.getElementById('back-to-mode-btn');
+  const backToModeBtn2 = document.getElementById('back-to-mode-btn-2');
+
+  const pvpBtn = document.getElementById('pvp-btn');
+  const pvrBtn = document.getElementById('pvr-btn');
+
+  const easyBtn = document.getElementById('easy-btn');
+  const mediumBtn = document.getElementById('medium-btn');
+  const hardBtn = document.getElementById('hard-btn');
+
+  const boardElement = document.getElementById('board');
+  const statusElement = document.getElementById('status');
+  const resetBtn = document.getElementById('reset-btn');
+
+  const premiumLabel = document.getElementById('premium-label');
+
+  // GAME VARIABLES
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = "X";
+  let gameActive = true;
+  let gameMode = "";  // 'pvp' or 'pvr'
+  let difficulty = ""; // easy, medium, hard
+
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  // LOGIN FUNCTION
+  function login() {
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value.trim();
+
+    if(!user || !pass) {
+      alert("Please enter username and password!");
+      return;
+    }
+
+    users = JSON.parse(localStorage.getItem('ticUsers')) || {};
+    if(users[user] && users[user] === pass) {
+      currentUser = user;
+      isPremiumUser = (currentUser === 'ishow');
+      if(isPremiumUser) {
+        alert("Welcome to Tic Tac Toe Premium Account");
+      }
+      showModeSelection();
+    } else {
+      alert("User not found or wrong password! Please sign up first.");
+    }
+  }
+
+  // SIGNUP FUNCTION
+  function signUp() {
+    const user = usernameInput.value.trim();
+    const pass = passwordInput.value.trim();
+
+    if(!user || !pass) {
+      alert("Please enter username and password to sign up!");
+      return;
+    }
+
+    users = JSON.parse(localStorage.getItem('ticUsers')) || {};
+    if(users[user]) {
+      alert("Username already exists! Try another.");
+    } else {
+      users[user] = pass;
+      localStorage.setItem('ticUsers', JSON.stringify(users));
+      alert("Sign Up successful! Now login.");
+    }
+  }
+
+  // LOGOUT FUNCTION - return to login screen and reset
+  function logout() {
+    currentUser = null;
+    isPremiumUser = false;
+    resetGameVars();
+    showLoginScreen();
+  }
+
+  // SHOW LOGIN SCREEN
+  function showLoginScreen() {
+    loginContainer.classList.remove('hidden');
+    modeContainer.classList.add('hidden');
+    difficultyContainer.classList.add('hidden');
+    gameContainer.classList.add('hidden');
+    usernameInput.value = "";
+    passwordInput.value = "";
+    statusElement.textContent = "";
+    premiumLabel.classList.add('hidden');
+  }
+
+  // SHOW MODE SELECTION SCREEN
+  function showModeSelection() {
+    loginContainer.classList.add('hidden');
+    modeContainer.classList.remove('hidden');
+    difficultyContainer.classList.add('hidden');
+    gameContainer.classList.add('hidden');
+    statusElement.textContent = "";
+  }
+
+  // SHOW DIFFICULTY SCREEN
+  function showDifficultySelection() {
+    loginContainer.classList.add('hidden');
+    modeContainer.classList.add('hidden');
+    difficultyContainer.classList.remove('hidden');
+    gameContainer.classList.add('hidden');
+    statusElement.textContent = "";
+  }
+
+  // SHOW GAME SCREEN
+  function showGameScreen() {
+    loginContainer.classList.add('hidden');
+    modeContainer.classList.add('hidden');
+    difficultyContainer.classList.add('hidden');
+    gameContainer.classList.remove('hidden');
+    resetGame();
+
+    // Show premium label if premium user
+    if(isPremiumUser) {
+      premiumLabel.classList.remove('hidden');
+    } else {
+      premiumLabel.classList.add('hidden');
+    }
+  }
+
+  // CREATE BOARD UI
+  function createBoard() {
+    boardElement.innerHTML = "";
+    board.forEach((cell, index) => {
+      const cellDiv = document.createElement("div");
+      cellDiv.classList.add("cell");
+      cellDiv.dataset.index = index;
+      cellDiv.textContent = cell;
+      if(cell !== "") cellDiv.classList.add("taken");
+      cellDiv.addEventListener("click", onCellClick);
+      boardElement.appendChild(cellDiv);
+    });
+  }
+
+  // HANDLE CELL CLICK
+  function onCellClick(e) {
+    const index = e.target.dataset.index;
+    if(!gameActive || board[index] !== "") return;
+
+    if(gameMode === "pvr" && currentPlayer === "O") return; // robot turn block user click
+
+    board[index] = currentPlayer;
+    updateBoard();
+    checkResult();
+    if(gameActive) switchPlayer();
+
+    if(gameMode === "pvr" && currentPlayer === "O" && gameActive) {
+      setTimeout(robotMove, 600);
+    }
+  }
+
+  // UPDATE BOARD UI
+  function updateBoard() {
+    const cells = document.querySelectorAll(".cell");
+    cells.forEach(cell => {
+      const idx = cell.dataset.index;
+      cell.textContent = board[idx];
+      if(board[idx] !== "") cell.classList.add("taken");
+      else cell.classList.remove("taken");
+    });
+  }
+
+  // CHECK WIN OR DRAW
+  function checkResult() {
+    let roundWon = false;
+    for(let pattern of winPatterns) {
+      const [a,b,c] = pattern;
+      if(board[a] && board[a] === board[b] && board[b] === board[c]) {
+        roundWon = true;
+        highlightWin(pattern);
+        break;
+      }
+    }
+    if(roundWon) {
+      statusElement.textContent = `Player ${currentPlayer} wins!`;
+      gameActive = false;
+      return;
+    }
+    if(!board.includes("")) {
+      statusElement.textContent = "Draw!";
+      gameActive = false;
+      return;
+    }
+    statusElement.textContent = `Player ${currentPlayer}'s turn`;
+  }
+
+  // HIGHLIGHT WINNING CELLS
+  function highlightWin(pattern) {
+    pattern.forEach(i => {
+      boardElement.children[i].style.backgroundColor = "rgba(255, 255, 255, 0.45)";
+      boardElement.children[i].style.color = "#7c5de8";
+      boardElement.children[i].style.textShadow = "0 0 15px #a78bfa";
+    });
+  }
+
+  // SWITCH PLAYER
+  function switchPlayer() {
+    currentPlayer = (currentPlayer === "X") ? "O" : "X";
+    statusElement.textContent = `Player ${currentPlayer}'s turn`;
+  }
+
+  // RESET GAME
+  function resetGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    statusElement.textContent = `Player ${currentPlayer}'s turn`;
+    createBoard();
+  }
+
+  // ROBOT MOVE FUNCTIONS
+  function robotMove() {
+    if(difficulty === 'easy') robotMoveEasy();
+    else if(difficulty === 'medium') robotMoveMedium();
+    else robotMoveHard();
+  }
+
+  function robotMoveEasy() {
+    let emptyIndices = [];
+    board.forEach((cell, i) => {
+      if(cell === "") emptyIndices.push(i);
+    });
+    if(emptyIndices.length === 0) return;
+    let move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    makeRobotMove(move);
+  }
+
+  function robotMoveMedium() {
+    // If can win, do it
+    let winMove = findBestMove("O");
+    if(winMove !== -1) {
+      makeRobotMove(winMove);
+      return;
+    }
+    // If player can win next move, block
+    let blockMove = findBestMove("X");
+    if(blockMove !== -1) {
+      makeRobotMove(blockMove);
+      return;
+    }
+    robotMoveEasy();
+  }
+
+  function robotMoveHard() {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+    for(let i = 0; i < board.length; i++) {
+      if(board[i] === "") {
+        board[i] = "O";
+        let score = minimax(board, 0, false);
+        board[i] = "";
+        if(score > bestScore) {
+          bestScore = score;
+          bestMove = i;
+        }
+      }
+    }
+    makeRobotMove(bestMove);
+  }
+
+  function makeRobotMove(index) {
+    if(index === -1) return;
+    board[index] = "O";
+    updateBoard();
+    checkResult();
+    if(gameActive) switchPlayer();
+  }
+
+  function findBestMove(player) {
+    for(let i = 0; i < board.length; i++) {
+      if(board[i] === "") {
+        board[i] = player;
+        if(checkWin(player)) {
+          board[i] = "";
+          return i;
+        }
+        board[i] = "";
+      }
+    }
+    return -1;
+  }
+
+  function checkWin(player) {
+    return winPatterns.some(pattern =>
+      pattern.every(index => board[index] === player)
+    );
+  }
+
+  function minimax(newBoard, depth, isMaximizing) {
+    if(checkWin("O")) return 10 - depth;
+    if(checkWin("X")) return depth - 10;
+    if(!newBoard.includes("")) return 0;
+
+    if(isMaximizing) {
+      let bestScore = -Infinity;
+      for(let i=0; i<newBoard.length; i++) {
+        if(newBoard[i] === "") {
+          newBoard[i] = "O";
+          let score = minimax(newBoard, depth+1, false);
+          newBoard[i] = "";
+          bestScore = Math.max(score, bestScore);
+        }
+      }
+      return bestScore;
+    } else {
+      let bestScore = Infinity;
+      for(let i=0; i<newBoard.length; i++) {
+        if(newBoard[i] === "") {
+          newBoard[i] = "X";
+          let score = minimax(newBoard, depth+1, true);
+          newBoard[i] = "";
+          bestScore = Math.min(score, bestScore);
+        }
+      }
+      return bestScore;
+    }
+  }
+
+  // Reset game vars helper
+  function resetGameVars() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    gameMode = "";
+    difficulty = "";
+    premiumLabel.classList.add('hidden');
+    statusElement.textContent = "";
+  }
+
+  // BUTTON EVENT LISTENERS
+  loginBtn.addEventListener('click', login);
+  signupBtn.addEventListener('click', signUp);
+
+  logoutBtn1.addEventListener('click', logout);
+  logoutBtn2.addEventListener('click', logout);
+  logoutBtn3.addEventListener('click', logout);
+
+  backToLoginBtn.addEventListener('click', () => {
+    logout();  // back from mode to login just logout to reset everything
+  });
+
+  backToModeBtn.addEventListener('click', () => {
+    // from difficulty to mode selection
+    difficultyContainer.classList.add('hidden');
+    modeContainer.classList.remove('hidden');
+  });
+
+  backToModeBtn2.addEventListener('click', () => {
+    // from game to mode selection
+    gameContainer.classList.add('hidden');
+    modeContainer.classList.remove('hidden');
+    resetGameVars();
+  });
+
+  pvpBtn.addEventListener('click', () => {
+    gameMode = 'pvp';
+    showGameScreen();
+  });
+
+  pvrBtn.addEventListener('click', () => {
+    gameMode = 'pvr';
+    showDifficultySelection();
+  });
+
+  easyBtn.addEventListener('click', () => {
+    difficulty = 'easy';
+    showGameScreen();
+  });
+
+  mediumBtn.addEventListener('click', () => {
+    difficulty = 'medium';
+    showGameScreen();
+  });
+
+  hardBtn.addEventListener('click', () => {
+    difficulty = 'hard';
+    showGameScreen();
+  });
+
+  resetBtn.addEventListener('click', resetGame);
+
+  // INITIALIZE
+  showLoginScreen();
+</script>
+
+</body>
+</html>
